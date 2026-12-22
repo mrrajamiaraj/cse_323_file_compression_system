@@ -1,3 +1,4 @@
+from .codec import compress_file, decompress_file, format_size
 from .fileio import read_huf, write_huf
 from .huffman import (
     HuffmanNode,
@@ -10,6 +11,9 @@ from .huffman import (
 )
 
 __all__ = [
+    "compress_file",
+    "decompress_file",
+    "format_size",
     "HuffmanNode",
     "build_frequency_table",
     "build_huffman_tree",
