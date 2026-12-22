@@ -268,12 +268,19 @@ class DecompressTab(QWidget):
         success.setStyleSheet(f"color: {TEXT_SUCCESS}; font-size: 12px; font-weight: 500;")
         self.results_layout.addWidget(success)
         self.results_layout.addStretch(1)
-        self.worker = None
+        self._release_worker()
 
     def _on_error(self, message: str) -> None:
         self.decompress_button.setDisabled(False)
         self._show_error(message)
-        self.worker = None
+        self._release_worker()
+
+    def _release_worker(self) -> None:
+        # The signal arrives just before the thread returns, and Qt does not allow a running
+        # QThread to be destroyed. Wait for it to end before dropping the reference.
+        if self.worker is not None:
+            self.worker.wait()
+            self.worker = None
 
     def _clear_results(self) -> None:
         while self.results_layout.count():

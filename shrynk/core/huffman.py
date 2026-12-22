@@ -85,6 +85,8 @@ def decode(bits: str, root: HuffmanNode) -> str:
         if current.is_leaf:
             output.append(current.char or "")
             current = root
+    if current is not root:
+        raise ValueError("Corrupted Huffman data.")  # the data ends in the middle of a code
     return "".join(output)
 
 

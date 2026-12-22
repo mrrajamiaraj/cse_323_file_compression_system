@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import struct
 from io import BytesIO
-from typing import Tuple
+from typing import BinaryIO, Tuple
 
 from .huffman import HuffmanNode
 
@@ -113,20 +113,25 @@ def estimate_huf_size(original_len: int, tree_root: HuffmanNode, encoded_bits: s
     return header_size + len(tree_bytes) + len(packed_bits)
 
 
+def _read_exact(handle: BinaryIO, size: int) -> bytes:
+    """Read exactly `size` bytes, so a file that was cut short fails with a clear error."""
+    data = handle.read(size)
+    if len(data) != size:
+        raise ValueError("Invalid .huf file.")
+    return data
+
+
 def read_huf(input_path: str) -> Tuple[int, HuffmanNode, str]:
     with open(input_path, "rb") as handle:
         magic = handle.read(len(MAGIC))
         if magic not in {MAGIC, LEGACY_MAGIC}:
             raise ValueError("Invalid .huf file.")
 
-        original_len = struct.unpack(">I", handle.read(4))[0]
-        tree_length = struct.unpack(">I", handle.read(4))[0]
-        tree_data = handle.read(tree_length)
-        valid_bits_last_byte = struct.unpack(">B", handle.read(1))[0]
+        original_len = struct.unpack(">I", _read_exact(handle, 4))[0]
+        tree_length = struct.unpack(">I", _read_exact(handle, 4))[0]
+        tree_data = _read_exact(handle, tree_length)
+        valid_bits_last_byte = _read_exact(handle, 1)[0]
         bit_data = handle.read()
-
-    if len(tree_data) != tree_length:
-        raise ValueError("Invalid .huf file.")
 
     if magic == MAGIC:
         try:

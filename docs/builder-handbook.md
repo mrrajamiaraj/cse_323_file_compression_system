@@ -509,8 +509,8 @@ On a fresh Ubuntu machine, I would do:
 ```bash
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip
-git clone https://github.com/taslim-h/Shrynk.git
-cd Shrynk
+git clone https://github.com/mrrajamiaraj/cse_323_file_compression_system.git
+cd cse_323_file_compression_system
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
